@@ -1,5 +1,11 @@
 # One Person Company Skill
 
+[![Validate](https://github.com/DouyuShinyruo/One-Person-Company-Skill/actions/workflows/validate.yml/badge.svg)](https://github.com/DouyuShinyruo/One-Person-Company-Skill/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-blue.svg)](https://agentskills.io)
+
+[English](README.en.md) | 简体中文
+
 一人公司的 AI 团队。根据任务快速组建临时 AI Agent 团队协作，让你像拥有完整团队一样独立运作。
 
 ## 功能特性
@@ -23,53 +29,41 @@
 | 运营     | 用户运营、增长、社区、PMF          | Paul Graham    |
 | 销售     | 定价、销售漏斗、转化               | Aaron Ross     |
 
-## 安装步骤
+## 安装
 
-### 前置要求
+Skill 位于 `skills/one-person-company/`，符合 [Agent Skills](https://agentskills.io) 规范：可以装进 Claude Code，也可以装进任何支持该规范的 Agent 工具。
 
-- [Claude Code](https://claude.ai/code) CLI 已安装
-- 已启用 Agent Teams 实验性功能
-
-### 1. 复制 Skill 文件
-
-将本仓库的 `SKILL.md`（项目根目录）复制到你的项目 `.claude/skills/` 目录下：
+### 方式一：skills CLI（推荐）
 
 ```bash
-# 假设你的项目在 ~/my-project
-cp SKILL.md ~/my-project/.claude/skills/one-person-company.md
+npx skills add DouyuShinyruo/One-Person-Company-Skill
 ```
 
-### 2. 复制 Agent 文件
+按提示选择要装到哪些 Agent 工具、装到项目还是用户目录。常用参数：`-g` 装到用户目录（所有项目可用），`-a claude-code` 指定工具，`-y` 跳过确认。
 
-将 `agents/` 目录整体复制到你的项目 `.claude/` 目录下：
+### 方式二：手动复制（Claude Code）
+
+把 `skills/one-person-company/` 整个目录复制到 skills 目录下，目录名保持 `one-person-company`：
 
 ```bash
-# agents/ 目录下的每个子目录包含一个 Agent 的 SKILL.md
-cp -r agents/ ~/my-project/.claude/agents/
+# 所有项目可用
+cp -r skills/one-person-company ~/.claude/skills/
+
+# 仅当前项目（提交进仓库后可与团队共享）
+cp -r skills/one-person-company .claude/skills/
 ```
 
-复制后的目录结构应为：
+Windows PowerShell：
 
-```
-your-project/.claude/
-├── skills/
-│   └── one-person-company.md       # 主 Skill 入口
-└── agents/
-    ├── ceo-bezos/SKILL.md
-    ├── cto-vogels/SKILL.md
-    ├── fullstack-dhh/SKILL.md
-    ├── interaction-cooper/SKILL.md
-    ├── marketing-godin/SKILL.md
-    ├── operations-pg/SKILL.md
-    ├── product-norman/SKILL.md
-    ├── qa-bach/SKILL.md
-    ├── sales-ross/SKILL.md
-    └── ui-duarte/SKILL.md
+```powershell
+Copy-Item -Recurse skills\one-person-company "$HOME\.claude\skills\one-person-company"
 ```
 
-### 3. 启用 Agent Teams（必需）
+Claude Code 只加载 `skills/<名字>/SKILL.md` 这种目录形式，把 `SKILL.md` 当作单个文件放进 `.claude/skills/` 是不会生效的。
 
-在你的项目 `.claude/settings.json` 中添加 Agent Teams 配置。可以参考本仓库的 `config/settings.json`：
+### 启用 Agent Teams（可选，仅 Claude Code）
+
+不启用也能用，成员会以普通子代理的方式工作。启用后成员成为 teammate，彼此可以直接通信、共享任务列表。在 `.claude/settings.json`（项目级）或 `~/.claude/settings.json`（用户级）里加入：
 
 ```json
 {
@@ -79,7 +73,7 @@ your-project/.claude/
 }
 ```
 
-> **⚠️ 安全提示**：本仓库 `config/settings.json` 中的 `defaultMode: "bypassPermissions"` 仅用于演示。建议你根据自己的需求调整权限设置，避免在生产项目中使用过于宽松的权限。详见 [Claude Code 权限文档](https://docs.anthropic.com/en/docs/claude-code/settings)。
+可参考 [`config/settings.example.json`](config/settings.example.json)。成员会继承你当前的权限模式，所以示例配置里不再附带任何权限设置，是否放宽权限请按项目自行决定。
 
 ## 使用方法
 
@@ -88,6 +82,8 @@ your-project/.claude/
 ```
 /one-person-company [任务描述]
 ```
+
+其他 Agent 工具如果支持斜杠调用 skill，用法相同；不支持就直接说「用 one-person-company skill 帮我……」。没有 Agent Teams 时，成员会以子代理或顺序方式工作，结果的组织方式不变。
 
 ## 使用示例
 
@@ -114,47 +110,46 @@ your-project/.claude/
 ## 工作原理
 
 1. **任务分析**：Skill 分析任务性质，选择 2-5 个最相关的 Agent
-2. **团队组建**：读取每个 Agent 的角色定义文件，创建临时 Agent Team，为每个成员分配具体任务
-3. **并行协作**：各 Agent 独立工作，产出存放于 `docs/<role>/` 目录
+2. **分派任务**：读取每个成员的角色定义，把角色设定、具体任务和产出路径写进 prompt，逐个派发
+3. **并行协作**：各成员独立工作，产出存放于 `docs/<role>/` 目录
 4. **汇总输出**：Team lead 协调并汇总各成员结论
 
 ## 目录结构
 
 ```
-├── SKILL.md               # 主 Skill 入口（slash command）
-├── agents/                # 10 个专业 Agent
-│   ├── ceo-bezos/
-│   │   └── SKILL.md
-│   ├── cto-vogels/
-│   │   └── SKILL.md
-│   ├── fullstack-dhh/
-│   │   └── SKILL.md
-│   ├── interaction-cooper/
-│   │   └── SKILL.md
-│   ├── marketing-godin/
-│   │   └── SKILL.md
-│   ├── operations-pg/
-│   │   └── SKILL.md
-│   ├── product-norman/
-│   │   └── SKILL.md
-│   ├── qa-bach/
-│   │   └── SKILL.md
-│   ├── sales-ross/
-│   │   └── SKILL.md
-│   └── ui-duarte/
-│       └── SKILL.md
+├── skills/one-person-company/   # Skill 本体，安装时只需要这个目录
+│   ├── SKILL.md                 # 入口
+│   └── agents/                  # 10 个专业 Agent 的角色定义
+│       ├── ceo-bezos.md
+│       ├── cto-vogels.md
+│       ├── fullstack-dhh.md
+│       ├── interaction-cooper.md
+│       ├── marketing-godin.md
+│       ├── operations-pg.md
+│       ├── product-norman.md
+│       ├── qa-bach.md
+│       ├── sales-ross.md
+│       └── ui-duarte.md
 ├── config/
-│   └── settings.json      # Agent Teams 配置参考
-├── README.md              # 本文档
-└── LICENSE                # MIT License
+│   └── settings.example.json    # 启用 Agent Teams 的配置参考
+├── scripts/
+│   └── validate.py              # 结构校验，CI 里运行
+├── README.md                    # 本文档
+├── README.en.md                 # English
+├── CHANGELOG.md
+└── LICENSE                      # MIT License
 ```
+
+## 从旧版安装方式迁移
+
+1.0 之前，入口 `SKILL.md` 在仓库根目录，角色定义在 `agents/<name>/SKILL.md`，README 让用户把它拷成 `.claude/skills/one-person-company.md`——这种单文件写法 Claude Code 并不会加载。现在入口移到了 `skills/one-person-company/`，按上面的安装方式重新装一次即可；旧的单文件和 `.claude/agents/` 下的角色目录可以删掉。
 
 ## 注意事项
 
 - 所有沟通使用中文，技术术语保留英文
 - 团队是临时的，任务完成后即解散
 - 创始人是最终决策者，Agent 提供建议但不替代决策
-- 需要启用 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` 功能
+- 每个成员都有独立的上下文，token 消耗大致随人数线性增长，按需选人
 
 ## License
 
