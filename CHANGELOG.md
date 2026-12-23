@@ -2,9 +2,9 @@
 
 本文件记录项目的所有重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
-## [Unreleased]
+## [1.0.0] - 2026-12-23
 
-发布 1.0.0 时把这一节改名为 `[1.0.0]` 并填上日期。
+第一个正式版本：目录结构符合 Agent Skills 规范，安装方式在 Claude Code 里可用。
 
 ### Changed
 
